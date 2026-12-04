@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AETHER | Premium Footwear</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        /* Custom Fonts */
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, .brand-font { font-family: 'Oswald', sans-serif; }
+
+        /* --- MARQUEE ANIMATION (Left to Right) --- */
+        .marquee-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 32px;
+            background-color: #fbbf24; /* Luxury Gold */
+            color: black;
+            z-index: 60;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+        }
+        
+        .marquee-text {
+            white-space: nowrap;
+            font-family: 'Oswald', sans-serif;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 12px;
+            /* Start off-screen Left (-100%) and move to off-screen Right (100vw) */
+            animation: floatLeftToRight 15s linear infinite;
+            position: absolute;
+            left: 0;
+        }
+
+        @keyframes floatLeftToRight {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100vw); }
+        }
+
+        /* Carousel Transitions */
+        .slide {
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .slide.active { opacity: 1; }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .modal-overlay { transition: opacity 0.3s ease, visibility 0.3s ease; }
+        .modal-overlay.open { opacity: 1; visibility: visible; }
+        .modal-overlay.closed { opacity: 0; visibility: hidden; pointer-events: none; }
+
+        .drawer { transition: transform 0.3s ease-in-out; }
+        .drawer.open { transform: translateX(0); }
+        .drawer.closed { transform: translateX(100%); }
+        
+        .zoom-img { transition: transform 0.5s ease; }
+        .group:hover .zoom-img { transform: scale(1.1); }
+
+        /* Toast Notification */
+        #toast {
+            visibility: hidden;
+            min-width: 250px; 
+            background-color: #fbbf24; 
+            color: #000; 
+            text-align: center; 
+            border-radius: 4px; 
+            padding: 16px; 
+            position: fixed; 
+            z-index: 100; 
+            left: 50%; 
+            bottom: 30px; 
+            transform: translateX(-50%);
+            font-weight: bold;
+            opacity: 0;
+            transition: opacity 0.3s, bottom 0.3s;
+        }
+        #toast.show { visibility: visible; opacity: 1; bottom: 50px; }
+
+        /* Customizer Specifics */
+        .color-btn { transition: transform 0.2s; border: 2px solid transparent; }
+        .color-btn:hover { transform: scale(1.2); }
+        .color-btn.active { border-color: white; transform: scale(1.2); }
+        .shoe-part { transition: fill 0.3s ease; }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        luxury: {
+                            900: '#09090b', // Zinc 950
+                            800: '#18181b', // Zinc 900
+                            gold: '#fbbf24', // Amber 400
+                            accent: '#3b82f6' // Blue 500
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-luxury-900 text-gray-200 antialiased selection:bg-luxury-gold selection:text-black overflow-x-hidden pt-8">
+
+    <div class="marquee-container">
+        <div class="marquee-text">
+            "Step Into The Future • Defy Gravity • Aether Collection 2025 • Impossible Is Nothing • Wealth Is Quiet, Style Is Loud •"
+        </div>
+    </div>
+
+    <div id="toast">Item Added Successfully</div>
+
+    <div class="lg:hidden flex items-center justify-between p-4 bg-luxury-900 border-b border-gray-800 sticky top-8 z-50">
+        <div class="text-2xl font-bold brand-font tracking-widest text-white">AETHER</div>
+        <div class="flex gap-4">
+             <button onclick="openDrawer('cart')" class="text-white">Cart (<span id="mobile-cart-count">0</span>)</button>
+             <button class="text-gray-400">☰</button>
+        </div>
+    </div>
+
+    <aside class="hidden lg:flex flex-col w-64 fixed top-8 left-0 bg-luxury-900 border-r border-gray-800 z-40" style="height: calc(100vh - 32px);">
+        <div class="p-8 cursor-pointer" onclick="window.location.href=window.location.pathname">
+            <h1 class="text-3xl font-bold brand-font tracking-widest text-white mb-1">AETHER</h1>
+            <p class="text-xs text-luxury-gold tracking-widest uppercase">Est. 2024</p>
+        </div>
+
+        <nav class="flex-1 px-4 space-y-2 mt-8">
+            <a href="?category=new" target="_blank" class="block px-4 py-3 text-sm font-semibold text-white bg-gray-800 rounded-lg border-l-4 border-luxury-gold transition-all">New Arrivals</a>
+            <a href="?category=men" target="_blank" class="block px-4 py-3 text-sm font-medium text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all">Men</a>
+            <a href="?category=women" target="_blank" class="block px-4 py-3 text-sm font-medium text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all">Women</a>
+            <a href="?category=limited" target="_blank" class="block px-4 py-3 text-sm font-medium text-luxury-gold hover:bg-gray-800 rounded-lg transition-all">Limited Edition</a>
+            <a href="?category=performance" target="_blank" class="block px-4 py-3 text-sm font-medium text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all">Performance</a>
+            <a href="?category=customize" target="_blank" class="block px-4 py-3 text-sm font-medium text-white bg-gradient-to-r from-indigo-900 to-luxury-900 rounded-lg border border-indigo-500/30 hover:border-indigo-500 transition-all mt-6 shadow-[0_0_15px_rgba(99,102,241,0.2)]">
+                🎨 Customise
+            </a>
+        </nav>
+
+        <div class="p-8 border-t border-gray-800 text-xs text-gray-500">
+            <p>&copy; 2025 Aether Inc.</p>
+        </div>
+    </aside>
+
+    <main class="lg:ml-64 relative min-h-screen pb-20">
+        
+        <header class="hidden lg:flex items-center justify-end px-8 py-6 bg-luxury-900/90 backdrop-blur-md sticky top-8 z-30 border-b border-gray-800">
+            <div class="flex space-x-8 text-sm font-medium text-gray-300">
+                <button onclick="openInfoModal('about')" class="hover:text-luxury-gold transition-colors focus:outline-none">About</button>
+                <button onclick="openInfoModal('contact')" class="hover:text-luxury-gold transition-colors focus:outline-none">Concierge</button>
+                <button onclick="openDrawer('wishlist')" class="hover:text-luxury-gold transition-colors focus:outline-none">Wishlist (<span id="header-wishlist-count">0</span>)</button>
+                <button onclick="openDrawer('cart')" class="hover:text-white transition-colors focus:outline-none font-bold text-white">Cart (<span id="header-cart-count">0</span>)</button>
+            </div>
+        </header>
+
+        <div id="shop-view">
+            <section class="relative h-[500px] md:h-[600px] w-full overflow-hidden bg-black group">
+                <div id="carousel-track" class="relative w-full h-full"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-luxury-900 via-transparent to-transparent flex flex-col justify-end p-10 pb-20">
+                    <h2 id="hero-subtitle" class="text-luxury-gold uppercase tracking-widest text-sm mb-2 font-bold animate-pulse">Exclusive Drop</h2>
+                    <h1 id="hero-title" class="text-6xl md:text-8xl font-bold text-white uppercase brand-font mb-4 drop-shadow-lg">Defy Gravity</h1>
+                    <button class="bg-white text-black px-8 py-3 w-max font-bold hover:bg-luxury-gold transition-colors uppercase tracking-wider text-sm">Shop Collection</button>
+                </div>
+            </section>
+
+            <section class="px-6 md:px-12 pb-12 mt-12">
+                <h2 id="grid-title" class="text-2xl font-bold brand-font text-white mb-6 uppercase tracking-wide">The Collection</h2>
+                <div id="product-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+            </section>
+        </div>
+
+        <div id="customizer-view" class="hidden h-[calc(100vh-100px)] flex flex-col md:flex-row">
+            
+            <div class="w-full md:w-2/3 bg-gradient-to-br from-gray-900 to-black flex items-center justify-center relative p-8">
+                <div class="absolute top-8 left-8">
+                    <h2 class="text-4xl brand-font text-white uppercase tracking-wider">Aether By You</h2>
+                    <p class="text-luxury-gold text-sm tracking-widest">DESIGN STUDIO</p>
+                </div>
+
+                <svg width="600" height="400" viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" class="w-full max-w-3xl drop-shadow-[0_20px_50px_rgba(0,0,0,0.8)] transform transition-transform duration-500 hover:scale-105">
+                    <defs>
+                        <filter id="leather-glow" x="-20%" y="-20%" width="140%" height="140%">
+                            <feGaussianBlur stdDeviation="2" result="blur" />
+                            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                        </filter>
+                    </defs>
+
+                    <ellipse cx="400" cy="420" rx="320" ry="25" fill="black" opacity="0.5" filter="blur(15px)"/>
+
+                    <path id="shoe-sole" fill="#eeeeee" d="M100,350 Q100,390 150,395 L650,395 Q700,390 710,340 L710,320 Q650,320 620,320 L150,320 Q110,320 100,350 Z" />
+                    <path fill="none" stroke="#ccc" stroke-width="2" stroke-dasharray="5,5" d="M110,335 L690,335" opacity="0.6"/>
+
+                    <path id="shoe-body" class="shoe-part" fill="#1f1f1f" 
+                          d="M100,320 
+                             Q100,280 120,250 
+                             Q140,220 180,210 
+                             L260,160 
+                             Q300,140 340,140 
+                             L480,140 
+                             Q520,140 540,180 
+                             Q560,220 620,220 
+                             Q680,220 710,250 
+                             L710,320 
+                             Z" />
+
+                    <path fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="2" d="M100,320 Q120,220 230,220 Q250,220 250,320" />
+                    <path fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="2" d="M240,220 L270,160 L460,160 L500,240" />
+                    <path fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="2" d="M520,320 L520,240 Q620,240 710,260" />
+                    
+                    <path id="shoe-tongue" class="shoe-part" fill="#111" d="M280,160 Q340,110 420,120 L460,160 Z" />
+
+                    <path id="shoe-logo" class="shoe-part" fill="#fbbf24" 
+                          d="M280,300 
+                             C280,300 350,380 480,300 
+                             C550,260 650,230 700,230 
+                             L710,230 
+                             C680,230 580,260 520,320 
+                             C420,400 300,340 280,300 Z" />
+
+                    <g stroke="#e5e5e5" stroke-width="6" stroke-linecap="round">
+                        <line x1="290" y1="170" x2="330" y2="170" />
+                        <line x1="300" y1="185" x2="350" y2="185" />
+                        <line x1="310" y1="200" x2="370" y2="200" />
+                        <line x1="320" y1="215" x2="390" y2="215" />
+                    </g>
+                    
+                    <g fill="black" opacity="0.3">
+                        <circle cx="160" cy="280" r="2" />
+                        <circle cx="175" cy="275" r="2" />
+                        <circle cx="190" cy="285" r="2" />
+                        <circle cx="165" cy="295" r="2" />
+                        <circle cx="180" cy="295" r="2" />
+                        <circle cx="200" cy="295" r="2" />
+                    </g>
+                </svg>
+
+                <div class="absolute bottom-8 left-8 text-gray-500 text-xs">
+                    *Design Studio Visualization.
+                </div>
+            </div>
+
+            <div class="w-full md:w-1/3 bg-luxury-800 border-l border-gray-700 p-8 flex flex-col">
+                <div class="flex-1">
+                    <h3 class="text-xl brand-font text-white mb-6 uppercase">Configuration</h3>
+
+                    <div class="mb-8">
+                        <p class="text-xs text-gray-400 uppercase tracking-widest mb-3">1. Select Zone</p>
+                        <div class="flex gap-2">
+                            <button onclick="setZone('body')" id="btn-zone-body" class="flex-1 bg-white text-black py-2 text-sm font-bold uppercase rounded hover:opacity-90 transition-opacity">Base</button>
+                            <button onclick="setZone('logo')" id="btn-zone-logo" class="flex-1 border border-gray-600 text-gray-300 py-2 text-sm font-bold uppercase rounded hover:border-white hover:text-white transition-colors">Swoosh</button>
+                        </div>
+                    </div>
+
+                    <div class="mb-8">
+                        <p class="text-xs text-gray-400 uppercase tracking-widest mb-3">2. Choose Material</p>
+                        <div class="grid grid-cols-4 gap-4">
+                            <button onclick="applyColor('#1f1f1f')" class="color-btn w-12 h-12 rounded-full bg-[#1f1f1f]" title="Midnight Black"></button>
+                            <button onclick="applyColor('#ffffff')" class="color-btn w-12 h-12 rounded-full bg-white" title="Pure White"></button>
+                            <button onclick="applyColor('#fbbf24')" class="color-btn w-12 h-12 rounded-full bg-[#fbbf24]" title="Luxury Gold"></button>
+                            <button onclick="applyColor('#dc2626')" class="color-btn w-12 h-12 rounded-full bg-red-600" title="Racer Red"></button>
+                            <button onclick="applyColor('#2563eb')" class="color-btn w-12 h-12 rounded-full bg-blue-600" title="Royal Blue"></button>
+                            <button onclick="applyColor('#16a34a')" class="color-btn w-12 h-12 rounded-full bg-green-600" title="Forest Green"></button>
+                            <button onclick="applyColor('#9333ea')" class="color-btn w-12 h-12 rounded-full bg-purple-600" title="Cyber Purple"></button>
+                            <button onclick="applyColor('#f97316')" class="color-btn w-12 h-12 rounded-full bg-orange-500" title="Magma Orange"></button>
+                        </div>
+                    </div>
+                
+                    <div class="border-t border-gray-700 pt-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-gray-400">Base Price</span>
+                            <span>$180.00</span>
+                        </div>
+                        <div class="flex justify-between items-center mb-6">
+                            <span class="text-gray-400">Custom Fee</span>
+                            <span class="text-luxury-gold">+$40.00</span>
+                        </div>
+                        <div class="flex justify-between items-center text-xl font-bold text-white mb-6">
+                            <span>Total</span>
+                            <span>$220.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="addCustomShoeToCart()" class="w-full bg-luxury-gold text-black font-bold py-4 uppercase tracking-widest hover:bg-white transition-colors shadow-lg shadow-amber-500/20">
+                    Add Design to Cart
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <div id="productModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm modal-overlay closed">
+        <div class="bg-luxury-800 w-full max-w-5xl h-[85vh] md:h-[600px] rounded-2xl overflow-hidden shadow-2xl flex flex-col md:flex-row border border-gray-700 relative">
+            <button onclick="closeProductModal()" class="absolute top-4 right-4 z-10 text-white hover:text-luxury-gold bg-black/50 rounded-full p-2">✕</button>
+            <div class="w-full md:w-1/2 h-1/2 md:h-full bg-gray-900 relative overflow-hidden group">
+                <img id="modal-img" src="" alt="Shoe Detail" class="w-full h-full object-cover zoom-img">
+            </div>
+            <div class="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center">
+                <span id="modal-category" class="text-luxury-gold text-sm font-bold uppercase tracking-widest mb-2">Category</span>
+                <h2 id="modal-title" class="text-4xl md:text-5xl font-bold brand-font text-white mb-4">Product Name</h2>
+                <h3 id="modal-price" class="text-3xl text-gray-200 font-light mb-6">$0.00</h3>
+                <p id="modal-desc" class="text-gray-400 mb-8 leading-relaxed">Description.</p>
+                <div class="space-y-4">
+                    <button id="modal-add-cart-btn" class="w-full bg-white text-black font-bold py-4 uppercase tracking-widest hover:bg-luxury-gold transition-colors">Add to Cart</button>
+                    <button id="modal-add-wish-btn" class="w-full border border-gray-600 text-gray-300 font-bold py-4 uppercase tracking-widest hover:border-white hover:text-white transition-colors">Save to Wishlist</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="infoModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/95 backdrop-blur-md modal-overlay closed">
+        <div class="bg-luxury-900 border border-luxury-gold/30 w-full max-w-lg p-10 rounded-xl relative shadow-[0_0_50px_rgba(251,191,36,0.1)]">
+            <button onclick="closeInfoModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white">✕</button>
+            <h2 id="info-title" class="text-4xl brand-font text-white mb-6 uppercase">About Us</h2>
+            <div id="info-content" class="text-gray-300 leading-relaxed space-y-4"></div>
+        </div>
+    </div>
+
+    <div id="cart-drawer" class="fixed inset-y-0 right-0 z-50 w-full md:w-96 bg-luxury-900 border-l border-gray-800 shadow-2xl drawer closed flex flex-col">
+        <div class="p-6 border-b border-gray-800 flex justify-between items-center">
+            <h2 class="text-2xl brand-font text-white uppercase">Your Cart</h2>
+            <button onclick="closeDrawer('cart')" class="text-gray-400 hover:text-white">✕</button>
+        </div>
+        <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+        <div class="p-6 border-t border-gray-800 bg-black/20">
+            <div class="flex justify-between items-center mb-4 text-xl font-bold text-white"><span>Total</span><span id="cart-total">$0.00</span></div>
+            <button class="w-full bg-luxury-gold text-black font-bold py-3 uppercase tracking-widest hover:bg-white transition-colors">Checkout</button>
+        </div>
+    </div>
+
+    <div id="wishlist-drawer" class="fixed inset-y-0 right-0 z-50 w-full md:w-96 bg-luxury-900 border-l border-gray-800 shadow-2xl drawer closed flex flex-col">
+        <div class="p-6 border-b border-gray-800 flex justify-between items-center">
+            <h2 class="text-2xl brand-font text-white uppercase">Your Wishlist</h2>
+            <button onclick="closeDrawer('wishlist')" class="text-gray-400 hover:text-white">✕</button>
+        </div>
+        <div id="wishlist-items" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+    </div>
+
+    <script>
+        // --- DATA ---
+        let cart = [];
+        let wishlist = [];
+        let currentModalProduct = null;
+        
+        // Customizer State
+        let customizerState = {
+            activeZone: 'body', // 'body' or 'logo'
+            bodyColor: '#1f1f1f',
+            logoColor: '#fbbf24'
+        };
+
+        // --- EXPANDED PRODUCT INVENTORY (RICH & PROFESSIONAL) ---
+        const products = [
+            // Original / Bestsellers
+            { id: 1, name: "Air Vertex 90", tags: ["men", "limited"], category: "Limited Edition", price: 240.00, image: "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&q=80&w=800", desc: "Reimagined for the street. Premium suede finish." },
+            { id: 2, name: "Zoom Freak 4", tags: ["men", "performance"], category: "Basketball", price: 195.00, image: "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&q=80&w=800", desc: "Unleash your inner MVP with responsive cushioning." },
+            { id: 3, name: "Retro High OG", tags: ["men", "new"], category: "Heritage", price: 180.00, image: "https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&q=80&w=800", desc: "The one that started it all. Full-grain leather." },
+            { id: 4, name: "VaporFly Next%", tags: ["women", "performance"], category: "Racing", price: 275.00, image: "https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&q=80&w=800", desc: "Move at the speed of light. Carbon fiber plate included." },
+            { id: 5, name: "Dunk Low Retro", tags: ["women", "limited"], category: "Streetwear", price: 110.00, image: "https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?auto=format&fit=crop&q=80&w=800", desc: "Crisp overlays and heritage stitching. Iconic silhouette." },
+            { id: 6, name: "React Infinity", tags: ["men", "women"], category: "Daily Run", price: 160.00, image: "https://images.unsplash.com/photo-1587563871167-1ee9c731aef4?auto=format&fit=crop&q=80&w=800", desc: "More foam and improved upper details for long runs." },
+            
+            // NEW LUXURY ADDITIONS
+            { id: 7, name: "Aether Royale", tags: ["men", "limited", "new"], category: "Luxury High-Top", price: 450.00, image: "https://images.unsplash.com/photo-1560769629-975ec94e6a86?auto=format&fit=crop&q=80&w=800", desc: "Handcrafted Italian leather with 24k gold plated eyelets. The definition of opulence." },
+            { id: 8, name: "Obsidian Elite", tags: ["men", "performance"], category: "Tech Runner", price: 290.00, image: "https://images.unsplash.com/photo-1491553895911-0055eca6402d?auto=format&fit=crop&q=80&w=800", desc: "Stealth black aesthetic with proprietary shock absorption technology." },
+            { id: 9, name: "Monarch Gold", tags: ["women", "limited"], category: "Statement", price: 850.00, image: "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&q=80&w=800", desc: "Rare edition. Embellished with Swarovski crystals and gold threading." },
+            { id: 10, name: "Urban Nomad", tags: ["men", "women", "new"], category: "Lifestyle", price: 210.00, image: "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?auto=format&fit=crop&q=80&w=800", desc: "Engineered for the modern city dweller. Water-resistant knit upper." },
+            { id: 11, name: "Titan Leather", tags: ["men", "new"], category: "Boot Hybrid", price: 320.00, image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&q=80&w=800", desc: "Rugged durability meets boardroom elegance. Premium calfskin." },
+            { id: 12, name: "Luna Glide", tags: ["women", "performance"], category: "Training", price: 175.00, image: "https://images.unsplash.com/photo-1595341888016-a392ef81b7de?auto=format&fit=crop&q=80&w=800", desc: "Cloud-like comfort for high-intensity interval training. Soft pastel hues." },
+            { id: 13, name: "Quantum Leap", tags: ["men", "limited"], category: "Futuristic", price: 395.00, image: "https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?auto=format&fit=crop&q=80&w=800", desc: "Self-lacing architecture with neon accents. A step into tomorrow." },
+            { id: 14, name: "Court Master", tags: ["men", "women"], category: "Tennis", price: 150.00, image: "https://images.unsplash.com/photo-1539185441755-769473a23570?auto=format&fit=crop&q=80&w=800", desc: "Classic white silhouette refined for the country club. Vintage appeal." },
+            { id: 15, name: "Oasis Slide", tags: ["women", "men"], category: "Resort Wear", price: 120.00, image: "https://images.unsplash.com/photo-1605348532760-6753d2c43329?auto=format&fit=crop&q=80&w=800", desc: "The ultimate post-game luxury. Memory foam encased in silk-touch rubber." }
+        ];
+
+        const carouselConfig = {
+            'home': ["https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&q=80&w=1600","https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?auto=format&fit=crop&q=80&w=1600"],
+            'men': ["https://images.unsplash.com/photo-1491553895911-0055eca6402d?auto=format&fit=crop&q=80&w=1600","https://images.unsplash.com/photo-1605348532760-6753d2c43329?auto=format&fit=crop&q=80&w=1600"],
+            'women': ["https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&q=80&w=1600","https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&q=80&w=1600"],
+            'default': ["https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&q=80&w=1600"]
+        };
+
+        // --- CORE APP ---
+
+        function initApp() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const category = urlParams.get('category');
+
+            if (category === 'customize') {
+                document.getElementById('shop-view').style.display = 'none';
+                document.getElementById('customizer-view').classList.remove('hidden');
+                document.getElementById('customizer-view').classList.add('flex');
+            } else {
+                document.getElementById('shop-view').style.display = 'block';
+                setupCarousel(category);
+                setupGrid(category);
+                if (category) {
+                    document.getElementById('hero-subtitle').textContent = category + "'s Collection";
+                    document.getElementById('grid-title').textContent = category.toUpperCase() + " SELECTION";
+                }
+            }
+        }
+
+        // --- CUSTOMIZER LOGIC ---
+        function setZone(zone) {
+            customizerState.activeZone = zone;
+            const btnBody = document.getElementById('btn-zone-body');
+            const btnLogo = document.getElementById('btn-zone-logo');
+            
+            if(zone === 'body') {
+                btnBody.className = "flex-1 bg-white text-black py-2 text-sm font-bold uppercase rounded hover:opacity-90 transition-opacity";
+                btnLogo.className = "flex-1 border border-gray-600 text-gray-300 py-2 text-sm font-bold uppercase rounded hover:border-white hover:text-white transition-colors";
+            } else {
+                btnLogo.className = "flex-1 bg-white text-black py-2 text-sm font-bold uppercase rounded hover:opacity-90 transition-opacity";
+                btnBody.className = "flex-1 border border-gray-600 text-gray-300 py-2 text-sm font-bold uppercase rounded hover:border-white hover:text-white transition-colors";
+            }
+        }
+
+        function applyColor(color) {
+            if(customizerState.activeZone === 'body') {
+                customizerState.bodyColor = color;
+                document.getElementById('shoe-body').setAttribute('fill', color);
+                document.getElementById('shoe-tongue').setAttribute('fill', adjustColor(color, -20)); 
+            } else {
+                customizerState.logoColor = color;
+                document.getElementById('shoe-logo').setAttribute('fill', color);
+            }
+        }
+
+        function addCustomShoeToCart() {
+            const customShoe = {
+                name: "Aether Custom ID",
+                price: 220.00,
+                image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&q=80&w=200", 
+                desc: `Custom Design (Body: ${customizerState.bodyColor}, Swoosh: ${customizerState.logoColor})`
+            };
+            cart.push(customShoe);
+            updateCartUI();
+            openDrawer('cart');
+            showToast("Custom Design Added!");
+        }
+
+        function adjustColor(color, amount) {
+            if(color === '#1f1f1f') return '#000000';
+            if(color === '#ffffff') return '#eeeeee';
+            return color; 
+        }
+
+        // --- STANDARD SHOP LOGIC ---
+        function setupCarousel(category) {
+            const track = document.getElementById('carousel-track');
+            const images = carouselConfig[category] || carouselConfig['home'] || carouselConfig['default'];
+            track.innerHTML = ''; 
+            images.forEach((src, index) => {
+                const img = document.createElement('img');
+                img.src = src;
+                img.className = `slide ${index === 0 ? 'active' : ''}`;
+                track.appendChild(img);
+            });
+            let currentSlide = 0;
+            setInterval(() => {
+                const slides = document.querySelectorAll('.slide');
+                if(slides.length > 0) {
+                    slides[currentSlide].classList.remove('active');
+                    currentSlide = (currentSlide + 1) % slides.length;
+                    slides[currentSlide].classList.add('active');
+                }
+            }, 3000);
+        }
+
+        function setupGrid(category) {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = ''; 
+            const filteredProducts = category ? products.filter(p => p.tags.includes(category)) : products;
+            const displayProducts = filteredProducts.length > 0 ? filteredProducts : products;
+
+            displayProducts.forEach(product => {
+                const card = document.createElement('div');
+                card.className = "group relative bg-luxury-800 rounded-xl overflow-hidden cursor-pointer hover:shadow-2xl hover:shadow-luxury-gold/10 transition-all duration-300 border border-gray-800 hover:border-luxury-gold/50";
+                card.innerHTML = `
+                    <div class="h-64 overflow-hidden relative">
+                        <img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                        <div class="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <span class="bg-white text-black text-xs font-bold px-2 py-1 rounded">VIEW</span>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <p class="text-luxury-gold text-xs font-bold uppercase tracking-wider mb-1">${product.category}</p>
+                        <h3 class="text-xl font-bold text-white brand-font mb-2">${product.name}</h3>
+                        <div class="flex justify-between items-center border-t border-gray-700 pt-3 mt-2">
+                            <span class="text-gray-200">$${product.price.toFixed(2)}</span>
+                        </div>
+                    </div>
+                `;
+                card.onclick = () => openProductModal(product);
+                grid.appendChild(card);
+            });
+        }
+
+        // --- CART/WISHLIST HELPERS ---
+        function addToCart() {
+            if(!currentModalProduct) return;
+            cart.push(currentModalProduct);
+            updateCartUI();
+            showToast("Added to Cart");
+            closeProductModal();
+        }
+
+        function addToWishlist() {
+            if(!currentModalProduct) return;
+            if(!wishlist.find(p => p.id === currentModalProduct.id)) {
+                wishlist.push(currentModalProduct);
+                updateWishlistUI();
+                showToast("Added to Wishlist");
+            } else {
+                showToast("Already in Wishlist");
+            }
+            closeProductModal();
+        }
+
+        function updateCartUI() {
+            document.getElementById('header-cart-count').innerText = cart.length;
+            document.getElementById('mobile-cart-count').innerText = cart.length;
+            const container = document.getElementById('cart-items');
+            const totalEl = document.getElementById('cart-total');
+            
+            if (cart.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center mt-10">Your cart is empty.</p>';
+                totalEl.innerText = "$0.00";
+                return;
+            }
+            container.innerHTML = '';
+            let total = 0;
+            cart.forEach((item, index) => {
+                total += item.price;
+                const div = document.createElement('div');
+                div.className = "flex gap-4 items-center bg-gray-800/50 p-3 rounded-lg border border-gray-700";
+                div.innerHTML = `
+                    <img src="${item.image}" class="w-16 h-16 object-cover rounded">
+                    <div class="flex-1">
+                        <h4 class="text-white font-bold text-sm">${item.name}</h4>
+                        <p class="text-gray-400 text-xs">$${item.price.toFixed(2)}</p>
+                        ${item.name.includes("Custom") ? '<span class="text-[10px] text-luxury-gold uppercase">Customized</span>' : ''}
+                    </div>
+                    <button onclick="cart.splice(${index}, 1); updateCartUI();" class="text-red-400 text-xs hover:text-red-300">Remove</button>
+                `;
+                container.appendChild(div);
+            });
+            totalEl.innerText = "$" + total.toFixed(2);
+        }
+
+        function updateWishlistUI() {
+            document.getElementById('header-wishlist-count').innerText = wishlist.length;
+            const container = document.getElementById('wishlist-items');
+            container.innerHTML = wishlist.length === 0 ? '<p class="text-gray-500 text-center mt-10">Your wishlist is empty.</p>' : '';
+            if(wishlist.length > 0) {
+                wishlist.forEach((item, index) => {
+                    const div = document.createElement('div');
+                    div.className = "flex gap-4 items-center bg-gray-800/50 p-3 rounded-lg border border-gray-700";
+                    div.innerHTML = `
+                        <img src="${item.image}" class="w-16 h-16 object-cover rounded">
+                        <div class="flex-1">
+                            <h4 class="text-white font-bold text-sm">${item.name}</h4>
+                            <p class="text-gray-400 text-xs">$${item.price.toFixed(2)}</p>
+                        </div>
+                        <button onclick="wishlist.splice(${index}, 1); updateWishlistUI();" class="text-gray-400 text-xs hover:text-white">✕</button>
+                    `;
+                    container.appendChild(div);
+                });
+            }
+        }
+
+        // --- GENERAL UI ---
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            toast.innerText = message;
+            toast.className = "show";
+            setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3000);
+        }
+
+        function openProductModal(product) {
+            currentModalProduct = product;
+            document.getElementById('modal-img').src = product.image;
+            document.getElementById('modal-title').textContent = product.name;
+            document.getElementById('modal-category').textContent = product.category;
+            document.getElementById('modal-price').textContent = "$" + product.price.toFixed(2);
+            document.getElementById('modal-desc').textContent = product.desc;
+            document.getElementById('modal-add-cart-btn').onclick = addToCart;
+            document.getElementById('modal-add-wish-btn').onclick = addToWishlist;
+            const modal = document.getElementById('productModal');
+            modal.classList.remove('closed');
+            modal.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeProductModal() {
+            const modal = document.getElementById('productModal');
+            modal.classList.remove('open');
+            modal.classList.add('closed');
+            document.body.style.overflow = 'auto';
+        }
+
+        // --- EXPANDED INFO MODAL CONTENT (RICH & PROFESSIONAL) ---
+        function openInfoModal(type) {
+            const modal = document.getElementById('infoModal');
+            const title = document.getElementById('info-title');
+            const content = document.getElementById('info-content');
+            
+            if (type === 'about') {
+                title.textContent = "The Aether Legacy";
+                content.innerHTML = `
+                    <p><strong>Aether</strong> was born from a singular obsession: to dismantle the boundary between elite performance and absolute luxury. Founded in 2024, we don't just design footwear; we engineer velocity.</p>
+                    <p>Our ateliers fuse heritage Italian craftsmanship with aerospace-grade materials—carbon fiber plates, memory silk cushioning, and ethically sourced rare leathers.</p>
+                    <p>We believe that gravity is just a suggestion. Welcome to the future of movement.</p>
+                    <p class="text-luxury-gold text-xs uppercase tracking-widest mt-4">/// Est. MMXIV • Chandigarh • Global</p>
+                `;
+            } else if (type === 'contact') {
+                title.textContent = "Concierge Services";
+                content.innerHTML = `
+                    <div class="space-y-4">
+                        <div>
+                            <h4 class="text-white font-bold uppercase text-sm">Client Relations</h4>
+                            <p class="text-sm">For private consultations and order support.</p>
+                            <p class="text-luxury-gold">concierge@aether.com</p>
+                        </div>
+                        <div>
+                            <h4 class="text-white font-bold uppercase text-sm">Global Headquarters</h4>
+                            <p class="text-sm">The Aether Tower, IT Park</p>
+                            <p class="text-sm">Chandigarh, India 160101</p>
+                        </div>
+                        <div>
+                            <h4 class="text-white font-bold uppercase text-sm">Press & Inquiries</h4>
+                            <p class="text-luxury-gold">press@aether.com</p>
+                        </div>
+                        <div class="pt-4 border-t border-gray-700">
+                            <p class="text-xs text-gray-500">Support available 24/7 for Titanium Members.</p>
+                        </div>
+                    </div>
+                `;
+            }
+            modal.classList.remove('closed');
+            modal.classList.add('open');
+        }
+
+        function closeInfoModal() {
+            document.getElementById('infoModal').classList.remove('open');
+            document.getElementById('infoModal').classList.add('closed');
+        }
+
+        function openDrawer(type) {
+            const id = type === 'cart' ? 'cart-drawer' : 'wishlist-drawer';
+            document.getElementById(id).classList.remove('closed');
+            document.getElementById(id).classList.add('open');
+        }
+
+        function closeDrawer(type) {
+            const id = type === 'cart' ? 'cart-drawer' : 'wishlist-drawer';
+            document.getElementById(id).classList.remove('open');
+            document.getElementById(id).classList.add('closed');
+        }
+
+        document.addEventListener('DOMContentLoaded', initApp);
+        
+        window.onclick = function(event) {
+            const pModal = document.getElementById('productModal');
+            const iModal = document.getElementById('infoModal');
+            if (event.target == pModal) closeProductModal();
+            if (event.target == iModal) closeInfoModal();
+        }
+    </script>
+</body>
+</html>
